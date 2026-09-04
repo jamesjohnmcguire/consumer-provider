@@ -93,8 +93,9 @@ class Processor
 			}
 		}
 
-		echo 'usage: php starter.php <command> <provider> <consumer> ' . EOL;
-		echo 'available commands: Process' . EOL;
+		echo 'usage: php starter.php <command> <provider> <consumer> ' .
+			PHP_EOL;
+		echo 'available commands: Process' . PHP_EOL;
 
 		self::showImplementers('providers', $providers);
 		self::showImplementers('consumers', $consumers);
@@ -165,14 +166,14 @@ class Processor
 			{
 				$gettingNamespace = true;
 			}
- 
+
 			// If this token is the class declaring, then flag that the
 			// next tokens will be the class name.
 			if (is_array($token) === true && $token[0] === T_CLASS)
 			{
 				$gettingClass = true;
 			}
- 
+
 			if ($gettingNamespace === true)
 			{
 				// If the token is a string or the namespace separator...
@@ -188,7 +189,7 @@ class Processor
 					$gettingNamespace = false;
 				}
 			}
- 
+
 			if ($gettingClass === true)
 			{
 				// If the token is a string, it's the name of the class.
@@ -199,7 +200,7 @@ class Processor
 				}
 			}
 		}
- 
+
 		// Build the fully-qualified class name and return it.
 		if (($includeNamespace === false) || (empty($namespace) === true))
 		{
@@ -263,7 +264,7 @@ class Processor
 			$first = false;
 		}
 
-		echo EOL;
+		echo PHP_EOL;
 	}
 
 	private function getClassBaseName(string $classNamespace) : string
