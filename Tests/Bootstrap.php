@@ -12,7 +12,7 @@
 
 declare(strict_types=1);
 
-namespace DigitalZenWorks\ApiTest\Tests;
+namespace DigitalZenWorks\ConsumerProvider\Tests;
 
 $root = dirname(__DIR__, 1);
 

@@ -17,7 +17,7 @@ Use UTF-8, LF line endings, tabs displayed at four columns, and a final newline 
 
 ## Testing Guidelines
 
-Add focused regression cases to `Tests/UnitTests.php`. Follow the existing pattern of descriptive camelCase methods marked with `#[Test]`, such as `sanityCheck()`. Register any new test file in `Tests/phpunit.xml`, which lists test files explicitly. The suite has no configured coverage minimum.
+Add focused regression cases to `Tests/UnitTests.php`. Follow the existing pattern of descriptive camelCase methods marked with `#[Test]`, such as `cliPassesProviderDataToConsumer()`. Register any new test file in `Tests/phpunit.xml`, which lists test files explicitly. The suite has no configured coverage minimum.
 
 ## Commits and Pull Requests
 
