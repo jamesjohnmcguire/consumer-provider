@@ -1,4 +1,5 @@
 <?php
+
 /**
  * ProviderInterface.php
  *
@@ -217,19 +218,19 @@ class Processor
 	/**
 	 * Function getImplementers
 	 *
-	 * @param string $interface The interface to use.
-	 * @param string $file      The file to search in.
+	 * @param string $interfaceName The interface to use.
+	 * @param string $file          The file to search in.
 	 *
 	 * @return string The name of the class.
 	 */
 	private static function getImplementers(
-		string $interface,
+		string $interfaceName,
 		string $file): ?string
 	{
 		$implementer = null;
 
 		$contents = file_get_contents($file);
-		$position = strpos($contents, "implements $interface");
+		$position = strpos($contents, "implements $interfaceName");
 
 		if ($position !== false)
 		{
@@ -267,6 +268,13 @@ class Processor
 		echo PHP_EOL;
 	}
 
+	/**
+	 * Extracts the unqualified class name.
+	 *
+	 * @param string $classNamespace The class name with its namespace.
+	 *
+	 * @return string The unqualified class name.
+	 */
 	private function getClassBaseName(string $classNamespace) : string
 	{
 		$classParts = explode('\\', $classNamespace);

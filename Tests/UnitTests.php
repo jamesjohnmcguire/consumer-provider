@@ -85,7 +85,7 @@ final class UnitTests extends \PHPUnit\Framework\TestCase
 			self::assertSame('', $errorOutput);
 			self::assertSame(
 				"Processing...\nFirst Post",
-				str_replace("\r\n", "\n", trim($output)));
+				str_replace("\r\n", "\n", rtrim($output, "\r\n")));
 		}
 		finally
 		{

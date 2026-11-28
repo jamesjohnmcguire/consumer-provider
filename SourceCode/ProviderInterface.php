@@ -1,4 +1,5 @@
 <?php
+
 /**
  * ProviderInterface.php
  *
