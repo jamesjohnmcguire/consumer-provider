@@ -14,21 +14,17 @@ vendor/bin/parallel-lint --exclude .git --exclude vendor . || exit $?
 
 echo
 echo Code Analysis...
-vendor/bin/phpstan.phar analyse ||
-	echo "PHPStan returned a nonzero exit code. Continuing the build."
+vendor/bin/phpstan.phar analyse || exit $?
 
 echo
 echo Checking Code Quality...
 vendor/bin/phpmd analyze SourceCode Tests \
-	--ruleset configuration/phpmd.xml --no-progress --threads=1 \
-	--ignore-violations-on-exit || exit $?
+	--ruleset configuration/phpmd.xml --no-progress --threads=1 || exit $?
 
 echo
 echo Checking Code Styles...
-vendor/bin/phpcs -sp --standard=ruleset.xml SourceCode ||
-	echo "Source PHP_CodeSniffer returned a nonzero exit code. Continuing the build."
-vendor/bin/phpcs -sp --standard=ruleset.tests.xml Tests ||
-	echo "Test PHP_CodeSniffer returned a nonzero exit code. Continuing the build."
+vendor/bin/phpcs -sp --standard=ruleset.xml SourceCode || exit $?
+vendor/bin/phpcs -sp --standard=ruleset.tests.xml Tests || exit $?
 
 echo
 echo Running Automated Tests

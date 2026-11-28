@@ -18,19 +18,19 @@ IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
 ECHO .
 ECHO Code Analysis...
 CALL vendor\bin\phpstan.phar.bat analyse
-IF ERRORLEVEL 1 ECHO PHPStan returned a nonzero exit code. Continuing the build.
+IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
 
 ECHO .
 ECHO Checking Code Quality...
-CALL vendor\bin\phpmd.bat analyze SourceCode Tests --ruleset configuration/phpmd.xml --no-progress --threads=1 --ignore-violations-on-exit
+CALL vendor\bin\phpmd.bat analyze SourceCode Tests --ruleset configuration/phpmd.xml --no-progress --threads=1
 IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
 
 ECHO .
 ECHO Checking Code Styles...
 CALL vendor\bin\phpcs.bat -sp --standard=ruleset.xml SourceCode
-IF ERRORLEVEL 1 ECHO Source PHP_CodeSniffer returned a nonzero exit code. Continuing the build.
+IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
 CALL vendor\bin\phpcs.bat -sp --standard=ruleset.tests.xml Tests
-IF ERRORLEVEL 1 ECHO Test PHP_CodeSniffer returned a nonzero exit code. Continuing the build.
+IF ERRORLEVEL 1 EXIT /B %ERRORLEVEL%
 
 ECHO Running Automated Tests
 CALL vendor\bin\phpunit.bat --config Tests\phpunit.xml
