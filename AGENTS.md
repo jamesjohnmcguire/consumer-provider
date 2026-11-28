@@ -8,7 +8,7 @@
 
 - Run `composer install` from the repository root. Use PHP 8.4 to match CI. Library code supports PHP 7.4 and 8.x.
 - Run `composer validate --strict` to check `composer.json` and `composer.lock`, and `composer test` to run PHPUnit with `Tests/phpunit.xml`.
-- Run `DevelopmentTools\build.cmd` on Windows or `bash DevelopmentTools/build.sh` on Unix for syntax checks, PHPStan analysis, PHP_CodeSniffer, and PHPUnit.
+- Run `DevelopmentTools\build.cmd` on Windows or `bash DevelopmentTools/build.sh` on Unix for syntax checks, PHPStan, PHPMD, PHP_CodeSniffer, and PHPUnit. The build reports analyzer and style findings. Composer setup, syntax errors, and PHPUnit failures exit nonzero.
 - To exercise the installed CLI from a client project, run `php vendor/bin/dzwcp-process 'Some\Namespace\ProviderClass' 'Some\Namespace\ConsumerClass'`. Pass the provider first.
 
 ## Coding Style and Naming
