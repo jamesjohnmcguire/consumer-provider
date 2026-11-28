@@ -65,43 +65,47 @@ class Processor
 	}
 
 	/**
-	 * Function help
+	 * Shows the CLI usage and adapters declared in the parent directory.
 	 *
 	 * @return void
 	 */
 	public function help()
 	{
-		chdir('..');
-		$files = glob('*.php');
-
 		$providers = [];
 		$consumers = [];
-
-		foreach($files as $file)
+		$providerInterface = strtolower(ProviderInterface::class);
+		$consumerInterface = strtolower(ConsumerInterface::class);
+		$files = glob('../*.php');
+		if ($files === false)
 		{
-			$implementer = self::getImplementers('ConsumerInterface', $file);
+			$files = [];
+		}
 
-			if (empty($implementer) === false)
+		foreach ($files as $file)
+		{
+			$adapter = self::readAdapterDeclaration($file);
+			if ($adapter === null)
 			{
-				$consumers[] = $implementer;
+				continue;
 			}
 
-			$implementer = self::getImplementers('ProviderInterface', $file);
-
-			if (empty($implementer) === false)
+			$interfaces = $adapter['interfaces'];
+			if (in_array('providerinterface', $interfaces, true) === true ||
+				in_array($providerInterface, $interfaces, true) === true)
 			{
-				$providers[] = $implementer;
+				$providers[] = $adapter['name'];
+			}
+			if (in_array('consumerinterface', $interfaces, true) === true ||
+				in_array($consumerInterface, $interfaces, true) === true)
+			{
+				$consumers[] = $adapter['name'];
 			}
 		}
 
-		echo 'usage: php starter.php <command> <provider> <consumer> ' .
-			PHP_EOL;
-		echo 'available commands: Process' . PHP_EOL;
-
-		self::showImplementers('providers', $providers);
-		self::showImplementers('consumers', $consumers);
+		echo 'usage: dzwcp-process <provider> <consumer>' . PHP_EOL;
+		echo 'available providers: ' . implode(', ', $providers) . PHP_EOL;
+		echo 'available consumers: ' . implode(', ', $consumers) . PHP_EOL;
 	}
-
 	/**
 	 * Function process
 	 *
@@ -154,134 +158,83 @@ class Processor
 	}
 
 	/**
-	 * Function getClassNameFromFile
+	 * Reads a named class and its declared interfaces without loading the file.
 	 *
-	 * @param string  $fileName         The file name to search in.
-	 * @param boolean $includeNamespace Whether to include the namespace.
+	 * @param string $file The PHP file to inspect.
 	 *
-	 * @return string
+	 * @return array{name: string, interfaces: list<string>}|null
 	 */
-	private static function getClassNameFromFile(
-		string $fileName,
-		bool $includeNamespace)
+	private static function readAdapterDeclaration(string $file): ?array
 	{
-		$class = '';
-		$namespace = '';
-		$contents = file_get_contents($fileName);
-
-		// Set helper values to know that we have found the namespace/class
-		// token and need to collect the string values after them.
-		$gettingClass = false;
-		$gettingNamespace = false;
-
-		// Go through each token and evaluate it as necessary.
-		foreach (token_get_all($contents) as $token)
+		if (is_file($file) === false || is_readable($file) === false)
 		{
-			// If this token is the namespace declaring, then flag that
-			// the next tokens will be the namespace name.
-			if (is_array($token) === true && $token[0] === T_NAMESPACE)
-			{
-				$gettingNamespace = true;
-			}
-
-			// If this token is the class declaring, then flag that the
-			// next tokens will be the class name.
-			if (is_array($token) === true && $token[0] === T_CLASS)
-			{
-				$gettingClass = true;
-			}
-
-			if ($gettingNamespace === true)
-			{
-				// If the token is a string or the namespace separator...
-				if (is_array($token) === true &&
-					in_array($token[0], [T_STRING, T_NS_SEPARATOR]) === true)
-				{
-					$namespace .= $token[1];
-				}
-				elseif ($token === ';')
-				{
-					// If the token is the semicolon, then we're done with
-					// the namespace declaration.
-					$gettingNamespace = false;
-				}
-			}
-
-			if ($gettingClass === true)
-			{
-				// If the token is a string, it's the name of the class.
-				if (is_array($token) === true && $token[0] === T_STRING)
-				{
-					$class = $token[1];
-					break;
-				}
-			}
+			return null;
 		}
-
-		// Build the fully-qualified class name and return it.
-		if (($includeNamespace === false) || (empty($namespace) === true))
-		{
-			$fullClass = $class;
-		}
-		else
-		{
-			$fullClass = $namespace . '\\' . $class;
-		}
-
-		return $fullClass;
-	}
-
-	/**
-	 * Function getImplementers
-	 *
-	 * @param string $interfaceName The interface to use.
-	 * @param string $file          The file to search in.
-	 *
-	 * @return string The name of the class.
-	 */
-	private static function getImplementers(
-		string $interfaceName,
-		string $file): ?string
-	{
-		$implementer = null;
 
 		$contents = file_get_contents($file);
-		$position = strpos($contents, "implements $interfaceName");
-
-		if ($position !== false)
+		if ($contents === false)
 		{
-			$class = self::getClassNameFromFile($file, false);
+			return null;
 		}
 
-		return $implementer;
-	}
-
-	/**
-	 * Function showImplementers
-	 *
-	 * @param string   $name         The name of the interface.
-	 * @param string[] $implementers An array of implementers.
-	 *
-	 * @return void
-	 */
-	private static function showImplementers(
-		string $name,
-		array $implementers): void
-	{
-		echo "available $name: ";
-		$first = true;
-		foreach ($implementers as $implementer)
+		$code = self::stripNonCodeTokens($contents);
+		$classPattern = '/\bclass\s+([^\s{]+)\s+' .
+			'(?:extends\s+[^\s{]+\s+)?implements\s+([^{};]+)\{/i';
+		if (preg_match($classPattern, $code, $class) !== 1)
 		{
-			if ($first === false)
+			return null;
+		}
+
+		$name = $class[1];
+		if (preg_match('/\bnamespace\s+([^\s;{]+)\s*[;{]/i', $code, $ns) === 1)
+		{
+			$name = $ns[1] . '\\' . $name;
+		}
+
+		$interfaces = [];
+		foreach (explode(',', $class[2]) as $interface)
+		{
+			$interfaces[] = strtolower(trim($interface, " \t\r\n\\"));
+		}
+
+		return ['name' => $name, 'interfaces' => $interfaces];
+	}
+	/**
+	 * Removes comments, literal strings, and inline HTML before scanning.
+	 *
+	 * @param string $contents The PHP source to scan.
+	 *
+	 * @return string The source with non-code tokens replaced by spaces.
+	 */
+	private static function stripNonCodeTokens(string $contents): string
+	{
+		$code = '';
+		$ignoredTokens =
+		[
+			T_COMMENT,
+			T_DOC_COMMENT,
+			T_INLINE_HTML,
+			T_CONSTANT_ENCAPSED_STRING,
+			T_ENCAPSED_AND_WHITESPACE
+		];
+		foreach (token_get_all($contents) as $token)
+		{
+			if (is_array($token) === false)
 			{
-				echo ', ';
+				$code .= $token;
+				continue;
 			}
 
-			echo $implementer;
-			$first = false;
+			if (in_array($token[0], $ignoredTokens, true) === true)
+			{
+				$code .= ' ';
+				continue;
+			}
+
+			$code .= $token[1];
 		}
 
-		echo PHP_EOL;
+		return $code;
 	}
 
 	/**
@@ -299,35 +252,5 @@ class Processor
 		$baseClass = $classParts[$length - 1];
 
 		return $baseClass;
-	}
-
-	/**
-	 * Function getConsumer
-	 *
-	 * @param string $consumerId The consumer name.
-	 *
-	 * @return string The class of the consumer.
-	 */
-	private function getConsumer(string $consumerId): string
-	{
-		include_once $consumerId . '.php';
-		$consumer = new $consumerId();
-
-		return $consumer;
-	}
-
-	/**
-	 * Function getProvider
-	 *
-	 * @param string $providerId The provider name.
-	 *
-	 * @return string The class of the provider.
-	 */
-	private function getProvider(string $providerId): string
-	{
-		include_once $providerId . '.php';
-		$provider = new $providerId();
-
-		return $provider;
 	}
 }

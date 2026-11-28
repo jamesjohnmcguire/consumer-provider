@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 namespace DigitalZenWorks\ConsumerProvider\Tests;
 
+use digitalzenworks\ConsumerProvider\Processor;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -113,6 +114,72 @@ final class UnitTests extends \PHPUnit\Framework\TestCase
 			{
 				rmdir($directory);
 			}
+		}
+	}
+
+	/**
+	 * Finds adapters without loading files or changing the working directory.
+	 *
+	 * @return void
+	 */
+	#[Group('basic')]
+	#[Test]
+	public function helpListsDeclaredAdapters(): void
+	{
+		$previous = getcwd();
+		self::assertIsString($previous);
+		$root = dirname(__DIR__);
+		$client = sys_get_temp_dir() . '/consumer-provider-help-' .
+			bin2hex(random_bytes(8));
+		$child = $client . '/tools';
+		$provider = $client . '/OldDatabase.php';
+		$consumer = $client . '/RecordingConsumer.php';
+		$ignored = $client . '/Ignored.php';
+
+		mkdir($child, 0777, true);
+		try
+		{
+			copy($root . '/Example/OldDatabase.php', $provider);
+			copy(__DIR__ . '/Fixtures/RecordingConsumer.php', $consumer);
+			file_put_contents(
+				$ignored,
+				'<?php /* class Ignored implements ProviderInterface {} */');
+			self::assertTrue(chdir($child));
+			$directory = getcwd();
+
+			ob_start();
+			try
+			{
+				$processor = new Processor([], []);
+				$processor->help();
+			}
+			finally
+			{
+				$output = ob_get_clean();
+			}
+
+			self::assertSame($directory, getcwd());
+			self::assertIsString($output);
+			self::assertStringContainsString(
+				'available providers: OldDatabase' . PHP_EOL,
+				$output);
+			$consumerName = Fixtures\RecordingConsumer::class;
+			self::assertStringContainsString(
+				'available consumers: ' . $consumerName . PHP_EOL,
+				$output);
+		}
+		finally
+		{
+			chdir($previous);
+			foreach ([$provider, $consumer, $ignored] as $file)
+			{
+				if (is_file($file) === true)
+				{
+					unlink($file);
+				}
+			}
+			rmdir($child);
+			rmdir($client);
 		}
 	}
 }
