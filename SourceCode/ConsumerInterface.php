@@ -30,7 +30,7 @@ interface ConsumerInterface
 	/**
 	 * Function process
 	 *
-	 * @param array $data The data to be consumed.
+	 * @param array<array-key, mixed>|null $data The input records.
 	 *
 	 * @return void
 	 */

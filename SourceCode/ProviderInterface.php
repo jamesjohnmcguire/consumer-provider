@@ -30,7 +30,7 @@ interface ProviderInterface
 	/**
 	 * Function process
 	 *
-	 * @return array
+	 * @return array<array-key, mixed>|null The records to transfer.
 	 */
 	public function process(): ?array;
 }

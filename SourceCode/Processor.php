@@ -30,29 +30,29 @@ class Processor
 	/**
 	 * Log file
 	 *
-	 * @var string
+	 * @var string|null
 	 */
 	public $logFile = null;
 
 	/**
 	 * Consumers
 	 *
-	 * @var array
+	 * @var string[]|null
 	 */
 	public $consumers = null;
 
 	/**
 	 * Providers
 	 *
-	 * @var array
+	 * @var string[]|null
 	 */
 	public $providers = null;
 
 	/**
 	 * Constructor
 	 *
-	 * @param array $providerClassNames The names of the provider classes.
-	 * @param array $consumerClassNames The names of the consumer classes.
+	 * @param string[] $providerClassNames The names of the provider classes.
+	 * @param string[] $consumerClassNames The names of the consumer classes.
 	 *
 	 * @return void
 	 */
@@ -106,6 +106,8 @@ class Processor
 	 * Function process
 	 *
 	 * @return void
+	 *
+	 * @throws \InvalidArgumentException If an adapter cannot process data.
 	 */
 	public function process()
 	{
@@ -122,7 +124,7 @@ class Processor
 				include_once "$providerFilePath";
 				$provider = new $providerName();
 
-				foreach ($this->consumers as $consumerName)
+				foreach ($this->consumers ?? [] as $consumerName)
 				{
 					$consumerFileName = $this->getClassBaseName($consumerName);
 					$consumerFilePath =
@@ -130,8 +132,22 @@ class Processor
 					include_once "$consumerFilePath";
 					$consumer = new $consumerName();
 
-					$data = $provider->process();
-					$consumer->process($data);
+					$provide = [$provider, 'process'];
+					$consume = [$consumer, 'process'];
+					if (is_callable($provide) === false)
+					{
+						throw new \InvalidArgumentException(
+							"Provider $providerName has no callable process() method.");
+					}
+
+					if (is_callable($consume) === false)
+					{
+						throw new \InvalidArgumentException(
+							"Consumer $consumerName has no callable process() method.");
+					}
+
+					$data = $provide();
+					$consume($data);
 				}
 			}
 		}
@@ -243,8 +259,8 @@ class Processor
 	/**
 	 * Function showImplementers
 	 *
-	 * @param string $name         The name of the interface.
-	 * @param array  $implementers An array of implementers.
+	 * @param string   $name         The name of the interface.
+	 * @param string[] $implementers An array of implementers.
 	 *
 	 * @return void
 	 */
