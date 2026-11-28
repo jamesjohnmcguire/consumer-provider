@@ -224,7 +224,7 @@ class Processor
 	 */
 	private static function getImplementers(
 		string $interface,
-		string $file): string
+		string $file): ?string
 	{
 		$implementer = null;
 
@@ -249,7 +249,7 @@ class Processor
 	 */
 	private static function showImplementers(
 		string $name,
-		array $implementers): string
+		array $implementers): void
 	{
 		echo "available $name: ";
 		$first = true;
