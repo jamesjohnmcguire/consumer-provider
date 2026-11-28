@@ -6,6 +6,8 @@ This is a useful package for copying data to and from 2 disparate data stores.  
 composer require digitalzenworks/consumer-provider
 
 ## Usage:
+Run the command from a terminal in your Composer project directory.
+
 php vendor\bin\dzwcp-process Some\Namespace\ProviderClass Some\Namespace\ConsumerClass
 
 ## Example:
