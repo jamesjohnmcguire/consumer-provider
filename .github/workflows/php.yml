@@ -2,40 +2,84 @@ name: PHP Composer
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [main]
   pull_request:
-    branches: [ "main" ]
+    branches: [main]
 
 permissions:
   contents: read
 
+env:
+  COMPOSER_NO_INTERACTION: '1'
+
 jobs:
   build:
+    name: PHPUnit on PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.4', '8.5', '8.6']
 
+    steps:
+      - uses: actions/checkout@v6
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: composer:v2
+
+      - name: Validate Composer files
+        run: composer validate --strict
+
+      - name: Locate Composer download cache
+        id: composer-cache
+        run: echo "path=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v5
+        with:
+          path: ${{ steps.composer-cache.outputs.path }}
+          key: ${{ runner.os }}-composer-${{ hashFiles('composer.lock') }}
+          restore-keys: ${{ runner.os }}-composer-
+
+      - name: Install locked dependencies
+        run: composer install --prefer-dist --no-progress
+
+      - name: Run PHPUnit
+        run: composer test
+
+      - name: Audit locked dependencies
+        if: matrix.php == '8.5'
+        run: composer audit --locked
+
+  minimum-php:
+    name: Consumer install on PHP 7.4
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '7.4'
+          coverage: none
+          tools: composer:v2
 
-    - name: Setup PHP
-      uses: shivammathur/setup-php@v2
-      with:
-        php-version: '8.4'
+      - name: Install and exercise the package in a Composer client
+        shell: bash
+        env:
+          COMPOSER_MIRROR_PATH_REPOS: '1'
+        run: |
+          client="$(mktemp -d)"
+          printf '{}\n' > "$client/composer.json"
+          cp Example/OldDatabase.php Tests/Fixtures/RecordingConsumer.php "$client/"
+          cd "$client"
 
-    - name: Validate composer.json and composer.lock
-      run: composer validate --strict
+          composer config repositories.consumer-provider path "$GITHUB_WORKSPACE"
+          composer require 'digitalzenworks/consumer-provider:*@dev' --prefer-dist --no-progress
+          composer check-platform-reqs --no-dev
 
-    - name: Cache Composer packages
-      id: composer-cache
-      uses: actions/cache@v3
-      with:
-        path: vendor
-        key: ${{ runner.os }}-php-${{ hashFiles('**/composer.lock') }}
-        restore-keys: |
-          ${{ runner.os }}-php-
-
-    - name: Install dependencies
-      run: composer install --prefer-dist --no-progress
-
-    - name: Run test suite
-      run: composer run-script test
+          output="$(php -d auto_prepend_file=vendor/autoload.php vendor/bin/dzwcp-process \
+            OldDatabase 'DigitalZenWorks\ConsumerProvider\Tests\Fixtures\RecordingConsumer' | tr -d '\r')"
+          printf '%s\n' "$output"
+          expected="$(printf 'Processing...\nFirst Post')"
+          test "$output" = "$expected"
