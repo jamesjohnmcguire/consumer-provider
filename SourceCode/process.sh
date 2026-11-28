@@ -1,3 +1,3 @@
 #!/bin/sh
 
-php starter.php Process $1 $2
+exec php "$(dirname "$0")/../dzwcp-process" "$@"
