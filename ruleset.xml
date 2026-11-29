@@ -3,6 +3,6 @@
 
 	<config name="testVersion" value="7.4-"/>
 
- 	<rule ref="./ruleset.default.xml"/>
+	<rule ref="./ruleset.default.xml"/>
 
 </ruleset>

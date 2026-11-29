@@ -1,12 +1,12 @@
 <?php
 
 /**
- * ProviderInterface.php
+ * Processor.php
  *
- * Version:     1.1.0
+ * Version:     1.3.0
  * Author:      James John McGuire
  * Author URI:  http://www.digitalzenworks.com/
- * PHP version  8.1.1
+ * Minimum PHP version: 7.4
  *
  * @category  PHP
  * @package   ConsumerProvider
