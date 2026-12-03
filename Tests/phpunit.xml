@@ -1,12 +1,16 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="UTF-8"?>
 <phpunit
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:noNamespaceSchemaLocation="../vendor/phpunit/phpunit/phpunit.xsd"
 	backupGlobals="true"
 	backupStaticProperties="false"
 	bootstrap="Bootstrap.php"
-	cacheDirectory="../vendor/.phpunit.cache"
+	cacheDirectory=".phpunitCache"
 	colors="true"
+	displayDetailsOnPhpunitDeprecations="true"
+	displayDetailsOnTestsThatTriggerDeprecations="true"
+	displayDetailsOnTestsThatTriggerErrors="true"
+	displayDetailsOnTestsThatTriggerNotices="true"
 	displayDetailsOnTestsThatTriggerWarnings="true"
 	processIsolation="false"
 	requireCoverageMetadata="false"
@@ -26,7 +30,14 @@
 			name="display_errors"
 			value="true"/>
 	</php>
-	<source/>
+	<source>
+		<include>
+			<directory suffix=".php">../SourceCode</directory>
+		</include>
+		<exclude>
+			<directory>../SourceCode/stubs</directory>
+		</exclude>
+	</source>
 	<testsuites>
 		<testsuite name="all">
 			<file>UnitTests.php</file>
