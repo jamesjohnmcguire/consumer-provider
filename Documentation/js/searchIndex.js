@@ -28,7 +28,7 @@ Search.appendIndex(
         },                {
             "fqsen": "\\digitalzenworks\\ConsumerProvider\\Processor\u003A\u003Ahelp\u0028\u0029",
             "name": "help",
-            "summary": "Function\u0020help",
+            "summary": "Shows\u0020the\u0020CLI\u0020usage\u0020and\u0020adapters\u0020declared\u0020in\u0020the\u0020parent\u0020directory.",
             "url": "classes/digitalzenworks-ConsumerProvider-Processor.html#method_help"
         },                {
             "fqsen": "\\digitalzenworks\\ConsumerProvider\\Processor\u003A\u003Aprocess\u0028\u0029",
@@ -36,30 +36,20 @@ Search.appendIndex(
             "summary": "Function\u0020process",
             "url": "classes/digitalzenworks-ConsumerProvider-Processor.html#method_process"
         },                {
-            "fqsen": "\\digitalzenworks\\ConsumerProvider\\Processor\u003A\u003AgetClassNameFromFile\u0028\u0029",
-            "name": "getClassNameFromFile",
-            "summary": "Function\u0020getClassNameFromFile",
-            "url": "classes/digitalzenworks-ConsumerProvider-Processor.html#method_getClassNameFromFile"
+            "fqsen": "\\digitalzenworks\\ConsumerProvider\\Processor\u003A\u003AreadAdapterDeclaration\u0028\u0029",
+            "name": "readAdapterDeclaration",
+            "summary": "Reads\u0020a\u0020named\u0020class\u0020and\u0020its\u0020declared\u0020interfaces\u0020without\u0020loading\u0020the\u0020file.",
+            "url": "classes/digitalzenworks-ConsumerProvider-Processor.html#method_readAdapterDeclaration"
         },                {
-            "fqsen": "\\digitalzenworks\\ConsumerProvider\\Processor\u003A\u003AgetImplementers\u0028\u0029",
-            "name": "getImplementers",
-            "summary": "Function\u0020getImplementers",
-            "url": "classes/digitalzenworks-ConsumerProvider-Processor.html#method_getImplementers"
+            "fqsen": "\\digitalzenworks\\ConsumerProvider\\Processor\u003A\u003AstripNonCodeTokens\u0028\u0029",
+            "name": "stripNonCodeTokens",
+            "summary": "Removes\u0020comments,\u0020literal\u0020strings,\u0020and\u0020inline\u0020HTML\u0020before\u0020scanning.",
+            "url": "classes/digitalzenworks-ConsumerProvider-Processor.html#method_stripNonCodeTokens"
         },                {
-            "fqsen": "\\digitalzenworks\\ConsumerProvider\\Processor\u003A\u003AshowImplementers\u0028\u0029",
-            "name": "showImplementers",
-            "summary": "Function\u0020showImplementers",
-            "url": "classes/digitalzenworks-ConsumerProvider-Processor.html#method_showImplementers"
-        },                {
-            "fqsen": "\\digitalzenworks\\ConsumerProvider\\Processor\u003A\u003AgetConsumer\u0028\u0029",
-            "name": "getConsumer",
-            "summary": "Function\u0020getConsumer",
-            "url": "classes/digitalzenworks-ConsumerProvider-Processor.html#method_getConsumer"
-        },                {
-            "fqsen": "\\digitalzenworks\\ConsumerProvider\\Processor\u003A\u003AgetProvider\u0028\u0029",
-            "name": "getProvider",
-            "summary": "Function\u0020getProvider",
-            "url": "classes/digitalzenworks-ConsumerProvider-Processor.html#method_getProvider"
+            "fqsen": "\\digitalzenworks\\ConsumerProvider\\Processor\u003A\u003AgetClassBaseName\u0028\u0029",
+            "name": "getClassBaseName",
+            "summary": "Extracts\u0020the\u0020unqualified\u0020class\u0020name.",
+            "url": "classes/digitalzenworks-ConsumerProvider-Processor.html#method_getClassBaseName"
         },                {
             "fqsen": "\\digitalzenworks\\ConsumerProvider\\Processor\u003A\u003A\u0024logFile",
             "name": "logFile",
