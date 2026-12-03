@@ -1,5 +1,7 @@
-/.phpdoc/cache/
 /.vscode/
 /vendor/
 
 *.code-workspace
+/Tests/.phpunitCache/
+/.phpdoc/
+/Tests/coverage/
